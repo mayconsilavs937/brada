@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verificação Segura</title>
+  <meta name="theme-color" content="#0b121e">
+  <link rel="preload" as="image" href="012OIP.webp">
+  <link rel="preload" as="image" href="011OIP%20(1).webp">
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --surface:#f7f7f8;
+      --text:#1a1a1a;
+      --muted:#6b6f76;
+      --accent:#d32f2f;
+      --accent-2:#b71c1c;
+      --danger:#d32f2f;
+      --warn:#e65100;
+      --ok:#2e7d32;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .phone{
+      width:min(420px, 92vw);
+      height:760px;
+      border-radius:28px;
+      background:var(--card);
+      box-shadow:0 30px 80px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.06);
+      overflow:hidden;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+    }
+    .status{display:none}
+    .appbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:14px 18px;
+      background:var(--card);
+      border-bottom:1px solid rgba(0,0,0,.08);
+      font-weight:600;
+      letter-spacing:.3px;
+      color:var(--text);
+    }
+    .dot{display:none}
+    .content{flex:1; position:relative;}
+    .view{
+      position:absolute; inset:0;
+      padding:22px;
+      display:none;
+    }
+    .view.active{display:flex}
+    .center{
+      width:100%; height:100%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center; gap:18px;
+    }
+    .card{
+      width:100%;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .logo{
+      width:328px; height:328px;
+      display:block;
+      border-radius:50%;
+      clip-path:circle(50% at 50% 50%);
+      object-fit:cover;
+      overflow:hidden;
+      background:var(--surface);
+      filter:drop-shadow(0 8px 24px rgba(0,0,0,.5));
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.06);
+      will-change: transform, opacity;
+      transition: transform .5s cubic-bezier(.2,0,0,1), opacity .5s cubic-bezier(.2,0,0,1);
+    }
+    .spinner{
+      position:relative; width:144px; height:144px;
+    }
+    .spinner::before{
+      content:""; position:absolute; inset:0; border-radius:50%;
+      background:
+        conic-gradient(from 0deg, var(--accent) 0 120deg, transparent 150deg),
+        conic-gradient(from 180deg, var(--accent-2) 0 90deg, transparent 120deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
+              mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
+      animation:spin 1.2s cubic-bezier(.2,0,0,1) infinite;
+      filter: drop-shadow(0 0 10px rgba(211,47,47,.35));
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .subtitle{color:var(--muted); font-size:14px}
+    .field{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .input{
+      width:100%;
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px 14px;
+      outline:none;
+      font-size:16px;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .input:focus{
+      border-color:rgba(76,194,255,.6);
+      box-shadow:0 0 0 4px rgba(76,194,255,.15);
+    }
+    .helper{color:var(--muted); font-size:12px}
+    .btn{
+      position:relative;
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      width:100%;
+      border:none;
+      color:#ffffff;
+      background:linear-gradient(180deg, var(--accent), var(--accent-2));
+      padding:14px 18px;
+      border-radius:12px;
+      font-weight:700; letter-spacing:.3px;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(211,47,47,.25);
+      transition:transform .06s ease, filter .2s ease, background .2s cubic-bezier(.2,0,0,1);
+      user-select:none;
+      overflow:hidden;
+    }
+    .btn:disabled{
+      opacity:.5; cursor:not-allowed; box-shadow:none; filter:grayscale(.2)
+    }
+    .btn:active{transform:translateY(1px)}
+    .ghost{
+      background:transparent; color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:none;
+    }
+    .progress{ width:100%; height:6px; border-radius:99px; background:rgba(0,0,0,.06); overflow:hidden; border:1px solid rgba(0,0,0,.06) }
+    .bar{
+      height:100%; width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      position:relative;
+      transition:width .2s cubic-bezier(.2,0,0,1);
+    }
+    .bar::after{
+      content:""; position:absolute; inset:0;
+      background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 8px, transparent 8px 16px);
+      animation:shimmer 1.2s linear infinite;
+      mix-blend-mode: overlay;
+    }
+    @keyframes shimmer{to{transform:translateX(32px)}}
+    .scan-grid{
+      display:grid; gap:16px;
+      grid-template-columns:1fr;
+    }
+    .log{ height:120px; overflow:auto; background:#fafafa; border:1px solid rgba(0,0,0,.06); border-radius:12px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:12px; line-height:1.4; color:#333 }
+    .pill{ display:inline-flex; align-items:center; gap:8px; background:rgba(211,47,47,.12); color:var(--danger); padding:8px 12px; border-radius:999px; font-size:12px; border:1px solid rgba(211,47,47,.25) }
+    .pill.warn{background:rgba(230,81,0,.1); color:var(--warn); border-color:rgba(230,81,0,.25)}
+    .pill.danger{background:rgba(211,47,47,.12); color:var(--danger); border-color:rgba(211,47,47,.25)}
+    .result-image{
+      width:220px; max-width:60vw; opacity:0; transform:scale(.92) translateY(8px);
+      transition:opacity .5s cubic-bezier(.2,0,0,1), transform .5s cubic-bezier(.2,0,0,1);
+      filter:drop-shadow(0 16px 40px rgba(0,0,0,.5));
+      border-radius:18px;
+    }
+    .result-image.show{opacity:1; transform:scale(1) translateY(0)}
+    .radar{
+      width:240px; height:240px; border-radius:50%;
+      position:relative; margin-bottom:8px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(183,28,28,.10), transparent 60%),
+        radial-gradient(circle at 50% 50%, rgba(211,47,47,.08), transparent 70%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.35);
+      opacity:1; transition:opacity .5s cubic-bezier(.2,0,0,1);
+    }
+    .radar.hide{opacity:0}
+    .radar::before, .radar::after{
+      content:""; position:absolute; inset:12px; border-radius:50%;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .radar::after{ inset:40px }
+    .sweep{
+      position:absolute; inset:0; border-radius:50%;
+      background: conic-gradient(from 0deg, rgba(211,47,47,.35), rgba(183,28,28,.0) 40%, transparent 60%);
+      -webkit-mask: radial-gradient(farthest-side, transparent 45%, #000 46%);
+              mask: radial-gradient(farthest-side, transparent 45%, #000 46%);
+      animation:spin 2s linear infinite;
+      filter: blur(.2px);
+    }
+    .modal{
+      position:absolute; inset:0; background:rgba(6,10,18,.55);
+      display:none; align-items:flex-end; justify-content:center; padding:24px;
+      backdrop-filter:blur(6px);
+    }
+    .modal.show{display:flex}
+    .sheet{
+      width:100%;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:22px;
+      padding:18px; box-shadow:var(--shadow);
+      animation:rise .18s ease-out both;
+    }
+    @keyframes rise{from{transform:translateY(16px); opacity:0} to{transform:translateY(0); opacity:1}}
+    .actions{display:flex; gap:12px; margin-top:12px}
+    .footer{
+      padding:12px 18px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      color:#6b6f76; font-size:12px;
+      border-top:1px solid rgba(0,0,0,.06);
+      background:#fff;
+    }
+    .secure-dot{width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px rgba(211,47,47,.35)}
+    .scan-top{
+      position:static; height:auto; margin-top:8px; margin-bottom:12px;
+      display:flex; align-items:center; justify-content:center;
+      pointer-events:none;
+      transition:opacity .3s cubic-bezier(.2,0,0,1), transform .3s cubic-bezier(.2,0,0,1);
+    }
+    .scan-top.hide{opacity:0; transform: translateY(-6px)}
+    .icon-wrap{
+      position:relative; width:176px; height:176px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:50%; overflow:hidden; background:var(--surface);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.06);
+    }
+    .scan-icon{
+      width:100%; height:100%; object-fit:cover;
+      border-radius:50%;
+      clip-path:circle(50% at 50% 50%);
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.35));
+      animation:float 2.4s ease-in-out infinite;
+    }
+    @keyframes float{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
+    .ping{
+      position:absolute; inset:-18px; border-radius:50%;
+      border:3px solid rgba(211,47,47,.35);
+      animation:ping 2s ease-out infinite;
+    }
+    #scan .center{ padding-top:16px; justify-content:flex-start }
+    .threats-title{ display:none; font-weight:700; color:var(--accent-2); letter-spacing:.3px }
+    .threats{ display:none; margin:0; padding:0; list-style:none; }
+    .threats.show, .threats-title.show{ display:block }
+    .threats li{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border:1px solid rgba(0,0,0,.08); border-left:4px solid var(--danger); background:#fff; border-radius:10px; color:var(--text); font-size:13px; }
+    @keyframes ping{
+      0%{transform:scale(.85); opacity:.7}
+      60%{transform:scale(1.35); opacity:0}
+      100%{transform:scale(1.55); opacity:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" role="application" aria-label="Verificação Segura">
+    <div class="appbar">
+      <div>Verificação Segura</div>
+    </div>
+    <main class="content">
+      <section id="splash" class="view active" aria-label="Carregando">
+        <div class="center">
+          <img class="logo" src="012OIP.webp" alt="Logotipo">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="subtitle">Inicializando módulos de segurança...</div>
+        </div>
+      </section>
+
+      <section id="home" class="view" aria-label="Inicio">
+        <div class="center">
+          <div class="card" style="text-align:left">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <div style="font-weight:700">Iniciar verificação</div>
+              <div class="pill">Proteção ativa</div>
+            </div>
+            <div class="field">
+              <label for="proto" style="font-size:14px;color:var(--muted)">Número do protocolo (7 dígitos)</label>
+              <input id="proto" class="input" inputmode="numeric" pattern="\\d{7}" maxlength="7" placeholder="0000000" aria-describedby="help" autocomplete="off">
+              <div id="help" class="helper">Apenas números. Obrigatório para iniciar.</div>
+            </div>
+            <div style="height:12px"></div>
+            <button id="startBtn" class="btn" disabled>
+              Iniciar varredura
+            </button>
+          </div>
+          <div class="subtitle">Verificação local com criptografia de transporte habilitada</div>
+        </div>
+      </section>
+
+      <section id="scan" class="view" aria-label="Varredura">
+        <div class="center">
+          <div id="scanTop" class="scan-top">
+            <div class="icon-wrap">
+              <img id="scanIcon" class="scan-icon" alt="Ícone">
+              <span class="ping" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div id="radar" class="radar"><div class="sweep"></div></div>
+          <img id="resultImg" class="result-image" src="011OIP%20(1).webp" alt="Resultado">
+          <div class="card scan-grid" style="text-align:left; max-width:420px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-weight:700">Varredura em andamento</div>
+              <div id="pillState" class="pill warn">Analisando...</div>
+            </div>
+            <div class="progress" aria-label="Progresso">
+              <div id="bar" class="bar"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between; font-size:12px; color:var(--muted)">
+              <div id="timer">00:27</div>
+              <div id="percent">0%</div>
+            </div>
+          <div id="threatHeader" class="threats-title">Ameaças encontradas</div>
+          <ul id="threats" class="threats" aria-live="polite"></ul>
+            <div id="log" class="log" aria-live="polite"></div>
+            <div style="display:flex; gap:12px">
+              <button id="cancelBtn" class="btn ghost">Cancelar</button>
+              <button id="resolveBtn" class="btn" style="display:none">Eliminar agora</button>
+            </div>
+          </div>
+        </div>
+        <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Ameaças detectadas">
+          <div class="sheet">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px">
+              <div class="pill danger">Ameaças detectadas</div>
+              <div style="font-size:12px; color:var(--muted)">Varredura continuará em segundo plano</div>
+            </div>
+            <div style="color:var(--text)">Alguns itens suspeitos foram encontrados. Deseja resolver agora?</div>
+            <div class="actions">
+              <button id="later" class="btn ghost" style="flex:1">Depois</button>
+              <button id="doResolve" class="btn" style="flex:1">Resolver agora</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="footer">
+      <div class="secure-dot"></div>
+      Conexão segura • TLS 1.3
+    </div>
+  </div>
+
+  <script>
+    const views = {
+      splash: document.getElementById('splash'),
+      home: document.getElementById('home'),
+      scan: document.getElementById('scan'),
+    };
+    const proto = document.getElementById('proto');
+    const startBtn = document.getElementById('startBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const resolveBtn = document.getElementById('resolveBtn');
+    const modal = document.getElementById('modal');
+    const later = document.getElementById('later');
+    const doResolve = document.getElementById('doResolve');
+    const bar = document.getElementById('bar');
+    const timer = document.getElementById('timer');
+    const percent = document.getElementById('percent');
+    const log = document.getElementById('log');
+    const pillState = document.getElementById('pillState');
+    const resultImg = document.getElementById('resultImg');
+    const radar = document.getElementById('radar');
+    const logo = document.querySelector('.logo');
+    const scanTop = document.getElementById('scanTop');
+    const scanIcon = document.getElementById('scanIcon');
+    const threats = document.getElementById('threats');
+    const threatHeader = document.getElementById('threatHeader');
+
+    function show(view){
+      Object.values(views).forEach(v=>v.classList.remove('active'));
+      views[view].classList.add('active');
+    }
+    function pad(n){return n.toString().padStart(2,'0')}
+    function updateTimer(ms){
+      const s=Math.max(0, Math.ceil(ms/1000));
+      timer.textContent = `00:${pad(s)}`
+    }
+    function appendLog(text){
+      const at = new Date();
+      const t = `${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`;
+      log.textContent += `[${t}] ${text}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+    function validate(){
+      proto.value = proto.value.replace(/\\D+/g,'').slice(0,7);
+      startBtn.disabled = proto.value.length !== 7;
+    }
+    proto.addEventListener('input', validate);
+
+    function loadWithFallback(img, primary, fallback){
+      img.src = primary;
+      img.onerror = function(){
+        if(img.src.indexOf(fallback)===-1){ img.src = fallback; }
+      }
+    }
+
+    setTimeout(()=>{
+      show('home');
+    }, 3000);
+
+    let scanning=false, resolved=false, tickId=null, startT=0;
+    let phase='idle';
+    const analysisDuration=27000;
+    const remediationDuration=37000;
+    let duration=analysisDuration;
+
+    function startScan(){
+      if(scanning) return;
+      resultImg.classList.remove('show');
+      radar.classList.remove('hide');
+      scanTop.classList.remove('hide');
+      resolved=false;
+      phase='analysis';
+      duration=analysisDuration;
+      log.textContent='';
+      threats.innerHTML=''; threats.classList.remove('show'); threatHeader.classList.remove('show');
+      show('scan');
+      appendLog(`Protocolo ${proto.value} validado. Iniciando verificação...`);
+      appendLog('Módulos carregados: heurística, assinaturas, comportamento, rede segura');
+      scanning=true; startT=performance.now();
+      pillState.textContent='Analisando...';
+      pillState.className='pill warn';
+      resolveBtn.style.display='none';
+      cancelBtn.textContent='Cancelar';
+      updateTimer(duration);
+      tickId = setInterval(()=>{
+        const now=performance.now();
+        const elapsed = now - startT;
+        const p = Math.min(1, elapsed/duration);
+        bar.style.width = (p*100).toFixed(1)+'%';
+        percent.textContent = Math.round(p*100)+'%';
+        updateTimer(duration - elapsed);
+
+        if(p>=0.8 && !resultImg.classList.contains('show')){
+          resultImg.classList.add('show');
+        }
+        if(p>=1){
+          finishScan();
+        }
+      }, 120);
+    }
+    function finishScan(){
+      clearInterval(tickId); scanning=false;
+      bar.style.width='100%'; percent.textContent='100%';
+      if(phase==='analysis'){
+        pillState.textContent='Ameaças detectadas';
+        pillState.className='pill danger';
+        appendLog('Ameaças detectadas. Pronto para eliminar.');
+        const detected = [
+          'Trojan.Android.Generic.A52',
+          'Spyware.Agent.XK',
+          'Adware.PushNotify.Q',
+          'Riskware.SMSHelper',
+          'Downloader.Agent.BR'
+        ];
+        threats.innerHTML = detected.map(n => `<li><span>${n}</span><span class="pill danger">Crítico</span></li>`).join('');
+        threats.classList.add('show'); threatHeader.classList.add('show');
+        resolveBtn.style.display='';
+        cancelBtn.textContent='Depois';
+        // Mantém radar e ícone topo visíveis até o usuário decidir
+      } else {
+        pillState.textContent = 'Ameaças resolvidas';
+        pillState.className = 'pill';
+        appendLog('Todos os itens foram neutralizados.');
+        cancelBtn.textContent='Concluir';
+        resolveBtn.style.display='none';
+        radar.classList.add('hide');
+        scanTop.classList.add('hide');
+      }
+    }
+    function startRemediation(){
+      if(scanning) return;
+      phase='remediation';
+      duration=remediationDuration;
+      appendLog('Eliminação iniciada. Aplicando correções...');
+      bar.style.width='0%'; percent.textContent='0%';
+      updateTimer(duration);
+      pillState.textContent='Eliminando...';
+      pillState.className='pill warn';
+      resolveBtn.style.display='none';
+      scanning=true; startT=performance.now();
+      tickId = setInterval(()=>{
+        const now=performance.now();
+        const elapsed = now - startT;
+        const p = Math.min(1, elapsed/duration);
+        bar.style.width = (p*100).toFixed(1)+'%';
+        percent.textContent = Math.round(p*100)+'%';
+        updateTimer(duration - elapsed);
+        if(p>=1){
+          finishScan();
+        }
+      }, 120);
+    }
+
+    startBtn.addEventListener('click', startScan);
+    cancelBtn.addEventListener('click', ()=>{
+      if(!scanning){ show('home'); return; }
+      appendLog('Operação interrompida pelo usuário.');
+      finishScan();
+    });
+    resolveBtn.addEventListener('click', startRemediation);
+    later.addEventListener('click', ()=>{
+      modal.classList.remove('show');
+      appendLog('Usuário optou por resolver depois. Continuando varredura...');
+    });
+    doResolve.addEventListener('click', ()=>{
+      modal.classList.remove('show');
+      startRemediation();
+    });
+    (function init(){
+      validate();
+      loadWithFallback(resultImg, '011OIP%20(1).webp', '011OIP (1).webp');
+      loadWithFallback(logo, '012OIP.webp', '012OIP.webp');
+      loadWithFallback(scanIcon, '012OIP.webp', '012OIP.webp');
+      document.querySelectorAll('.btn').forEach(btn=>{
+        btn.addEventListener('click', function(e){
+          const rect = this.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height);
+          ripple.style.position='absolute';
+          ripple.style.width=ripple.style.height=size+'px';
+          ripple.style.left=(e.clientX-rect.left-size/2)+'px';
+          ripple.style.top=(e.clientY-rect.top-size/2)+'px';
+          ripple.style.borderRadius='50%';
+          ripple.style.background='rgba(255,255,255,.25)';
+          ripple.style.transform='scale(0)';
+          ripple.style.transition='transform .4s cubic-bezier(.2,0,0,1), opacity .6s';
+          ripple.style.pointerEvents='none';
+          this.appendChild(ripple);
+          requestAnimationFrame(()=>{ ripple.style.transform='scale(1)'; ripple.style.opacity='0'; });
+          setTimeout(()=>{ ripple.remove(); }, 650);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
+
